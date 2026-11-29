@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>成人学園｜無料会員認証のDB変更</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<a class="skip" href="#main">変更内容へ</a>
+<main id="main" tabindex="-1">
+  <nav aria-label="資料">
+    <a href="../">プレビュー一覧</a>
+    <a href="https://github.com/nishimura-yuma77/seijinbu/blob/d91b456/src/db/schema.ts#L69-L108">現在のSchema</a>
+    <a href="https://github.com/nishimura-yuma77/seijinbu/blob/d91b456/docs/DATABASE.dbml#L52-L87">更新後の設計</a>
+  </nav>
+  <header>
+    <div class="project">成人学園</div>
+    <div class="heading"><h1>無料会員認証のDB変更</h1><span class="stage">設計・未適用</span></div>
+  </header>
+
+  <section aria-labelledby="invitations">
+    <div class="section-heading"><h2 id="invitations"><code>user_<wbr>invitations</code></h2><span class="badge changed">変更</span></div>
+    <table class="comparison" aria-labelledby="invitations">
+      <colgroup><col class="field-column"><col class="before-column"><col class="after-column"></colgroup>
+      <thead><tr><th scope="col">項目</th><th scope="col">現在のSchema</th><th scope="col">更新後の設計</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row"><span class="logical">発行元</span><code>created_<wbr>by_<wbr>admin_<wbr>id</code></th>
+          <td><code>integer</code><span class="value">必須</span><a class="reference" href="#existing">admins.id</a></td>
+          <td class="changed-cell"><code>integer</code><strong class="value">NULL可</strong><a class="reference" href="#existing">admins.id</a></td>
+        </tr>
+        <tr>
+          <th scope="row"><span class="logical">用途の型</span><code>purpose</code></th>
+          <td><div class="values"><code>account_<wbr>setup</code><code>password<wbr>_reset</code></div></td>
+          <td class="changed-cell"><div class="values"><code>account_<wbr>setup</code><code>password<wbr>_reset</code><code class="addition">＋ email_<wbr>verification</code></div></td>
+        </tr>
+        <tr>
+          <th scope="row"><span class="logical">戻り先</span><code>return_<wbr>to</code></th>
+          <td class="absent">列なし</td>
+          <td class="added-cell"><span class="addition">＋ 列を追加</span><code>text</code><span class="value">必須</span><span class="value">既定値 <code>'/'</code></span></td>
+        </tr>
+        <tr>
+          <th scope="row">DBのCHECK</th>
+          <td class="absent">なし</td>
+          <td class="added-cell"><strong class="addition">＋ 3件</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="checks">
+      <h3>用途と発行元のDB制約</h3>
+      <table aria-label="更新後に許可する用途と発行元">
+        <thead><tr><th scope="col">許可する用途</th><th scope="col">発行元管理者</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>account_<wbr>setup</code></th><td>管理者必須</td></tr>
+          <tr class="added-row"><th scope="row"><code>email_<wbr>verification</code><span class="addition">追加</span></th><td><code>NULL</code></td></tr>
+          <tr><th scope="row"><code>password_<wbr>reset</code></th><td>管理者 または <code>NULL</code></td></tr>
+        </tbody>
+      </table>
+      <details>
+        <summary>CHECK定義</summary>
+        <div class="sql" tabindex="0" role="region" aria-label="追加するCHECK定義"><pre><code>purpose IN (
+  'account_setup',
+  'email_verification',
+  'password_reset'
+)
+
+purpose &lt;&gt; 'account_setup'
+  OR created_by_admin_id IS NOT NULL
+
+purpose &lt;&gt; 'email_verification'
+  OR created_by_admin_id IS NULL</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section aria-labelledby="reset-requests">
+    <div class="section-heading"><h2 id="reset-requests"><code>password_<wbr>reset_<wbr>requests</code></h2><span class="badge added">新規</span></div>
+    <table aria-labelledby="reset-requests">
+      <thead><tr><th scope="col">列</th><th scope="col">型</th><th scope="col">制約</th></tr></thead>
+      <tbody>
+        <tr class="added-row"><th scope="row"><span class="logical">受付メールのハッシュ</span><code>email_<wbr>hash</code></th><td><code>text</code></td><td><strong>主キー</strong><span class="value">必須</span></td></tr>
+        <tr class="added-row"><th scope="row"><span class="logical">最終受付日時</span><code>requested_<wbr>at</code></th><td><code>text</code></td><td>必須</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="existing">
+    <div class="section-heading"><h2 id="existing">継続する定義</h2><span class="badge retained">変更なし</span></div>
+    <dl class="retained-definitions">
+      <div><dt><code>users</code></dt><dd>既存アカウントを共用</dd></div>
+      <div><dt><code>admins.id</code></dt><dd>発行元管理者の外部キー参照先</dd></div>
+      <div><dt>リンクの状態</dt><dd><code>expires_at</code><code>used_at</code><code>revoked_at</code></dd></div>
+      <div><dt>ユーザー単位の部分一意索引</dt><dd><code>UNIQUE (user_id)<br>WHERE used_at IS NULL<br>  AND revoked_at IS NULL</code></dd></div>
+    </dl>
+  </section>
+</main>
+</body>
+</html>
