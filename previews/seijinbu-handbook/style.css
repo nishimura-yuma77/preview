@@ -744,25 +744,6 @@ body:has(dialog[open]) {
   filter: drop-shadow(0.5px 1px 0.8px #68472630);
   pointer-events: none;
 }
-.paperCorner::before {
-  content: "";
-  position: absolute;
-  inset: 23px auto auto 23px;
-  width: 24px;
-  height: 6px;
-  z-index: -1;
-  background: linear-gradient(
-    to bottom,
-    #fff8df00,
-    #fff8df66 40%,
-    #a98a4d33 60%,
-    #a98a4d00
-  );
-  clip-path: polygon(0 0, 100% 43%, 100% 57%, 0 100%);
-  transform: rotate(20deg);
-  transform-origin: 2px 3px;
-  pointer-events: none;
-}
 .paperCorner::after {
   content: "";
   position: absolute;
