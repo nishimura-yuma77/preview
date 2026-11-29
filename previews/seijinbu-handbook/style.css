@@ -10,7 +10,7 @@
   --quiet: #493043;
   --spine: #341e30;
   --accent: #d8c49a;
-  --paper: #e5d2a8;
+  --paper: #eadbb8;
   --paper-ink: #342733;
   --paper-accent: #7c3652;
   --paper-line: #826a4d;
@@ -431,8 +431,11 @@ body:has(dialog[open]) {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: #dac59c;
+  background: #d3bc93 url("./paper-fibers.svg");
   border-radius: 2px;
+  box-shadow:
+    inset 0 1px #e5d1a9,
+    inset 0 -1px #bda273;
 }
 .pageEdgeLeft {
   inset: 0 auto -7px -5px;
@@ -449,6 +452,7 @@ body:has(dialog[open]) {
     #d6be94 91%
   );
   border-radius: 2px 0 0 2px;
+  clip-path: polygon(4% 0, 100% 0, 100% 100%, 0 100%, 17% 70%, 7% 38%);
 }
 .pageEdgeBottom {
   inset: auto 0 -7px -5px;
@@ -465,6 +469,7 @@ body:has(dialog[open]) {
     #d6be94 91%
   );
   border-radius: 0 0 2px 2px;
+  clip-path: polygon(0 0, 100% 0, 100% 78%, 71% 90%, 39% 78%, 0 100%);
 }
 .bookHeader {
   position: absolute;
@@ -662,6 +667,38 @@ body:has(dialog[open]) {
   text-indent: 0.3em;
   font-weight: 500;
 }
+.topPage {
+  position: absolute;
+  inset: -1px 2px 3px -1px;
+  z-index: 2;
+  filter: drop-shadow(0 1px 0.7px #4c321b40)
+    drop-shadow(1px 3px 1.4px #5b3a1e2e);
+}
+.topPage::before {
+  content: "";
+  position: absolute;
+  inset: 24px auto 12px -2px;
+  width: 10px;
+  background:
+    radial-gradient(ellipse 5px 24% at 3px 40%, #4a301b3b, transparent 100%),
+    radial-gradient(ellipse 3px 17% at 3px 77%, #4a301b26, transparent 100%);
+  pointer-events: none;
+}
+.topPage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background:
+    radial-gradient(ellipse 4px 30% at 1px 38%, #fffbea90, transparent 100%),
+    radial-gradient(ellipse 3px 17% at 1px 76%, #fffbea66, transparent 100%),
+    linear-gradient(90deg, transparent calc(100% - 10px), #6b4f2e14);
+  clip-path: var(
+    --sheet-outline,
+    polygon(26px 0, 100% 0, 100% 100%, 0 100%, 0 26px)
+  );
+  pointer-events: none;
+}
 .paper {
   position: absolute;
   inset: 0;
@@ -672,24 +709,31 @@ body:has(dialog[open]) {
   color: var(--paper-ink);
   background: var(--paper);
   background-image:
-    radial-gradient(ellipse at 32% 16%, #fff9e438, transparent 72%),
+    url("./paper-patina.svg"),
+    radial-gradient(ellipse at 30% 14%, #fffbe83d, transparent 78%),
     linear-gradient(
       90deg,
-      #b7985e18,
-      transparent 20%,
+      #b7985e0a,
+      transparent 6%,
       transparent 82%,
-      #84603e36
+      #fff6d929 89%,
+      #6c4b2736 97%,
+      #3e281b4d
     ),
     url("./paper-fibers.svg");
   background-size:
     100% 100%,
     100% 100%,
+    100% 100%,
     256px 256px;
   box-shadow:
-    inset -14px 0 18px -14px #573d2290,
+    inset -8px 0 12px -11px #51361d80,
     inset 0 1px #f7e7c3;
   scrollbar-color: #a48a65 var(--paper);
-  clip-path: polygon(26px 0, 100% 0, 100% 100%, 0 100%, 0 26px);
+  clip-path: var(
+    --sheet-outline,
+    polygon(26px 0, 100% 0, 100% 100%, 0 100%, 0 26px)
+  );
 }
 .paperCorner {
   position: absolute;
@@ -697,7 +741,26 @@ body:has(dialog[open]) {
   z-index: 2;
   width: 26px;
   height: 26px;
-  filter: drop-shadow(1px 2px 1.5px #68472644);
+  filter: drop-shadow(0.5px 1px 0.8px #68472630);
+  pointer-events: none;
+}
+.paperCorner::before {
+  content: "";
+  position: absolute;
+  inset: 23px auto auto 23px;
+  width: 24px;
+  height: 6px;
+  z-index: -1;
+  background: linear-gradient(
+    to bottom,
+    #fff8df00,
+    #fff8df66 40%,
+    #a98a4d33 60%,
+    #a98a4d00
+  );
+  clip-path: polygon(0 0, 100% 43%, 100% 57%, 0 100%);
+  transform: rotate(20deg);
+  transform-origin: 2px 3px;
   pointer-events: none;
 }
 .paperCorner::after {
@@ -983,6 +1046,11 @@ body:has(dialog[open]) {
   .paper {
     padding-top: 32px;
     padding-bottom: 28px;
+  }
+}
+@media (max-height: 360px) {
+  .auth :is(button, input):focus-visible {
+    outline-offset: -3px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
