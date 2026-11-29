@@ -353,7 +353,7 @@ async function registerProject(app, botId, project, password, drain, supervisors
   const supervisor = superviseProject({
     name: project.name,
     spawn: () => {
-      const child = spawn('/home/pm/.opencode/bin/opencode', ['serve', '--hostname', '127.0.0.1', '--port', String(project.port), '--pure', '--print-logs', '--log-level', 'WARN'], {
+      const child = spawn('/home/pm/.opencode/bin/opencode', ['serve', '--hostname', '127.0.0.1', '--port', String(project.port), '--print-logs', '--log-level', 'WARN'], {
         cwd: project.directory, env: openCodeEnv, stdio: ['ignore', 'ignore', 'pipe'],
       })
       captureChildDiagnostics(child.stderr, project.name, diagnostics)
