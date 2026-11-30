@@ -29,11 +29,11 @@ h2 { margin: 0; font-size: 17px; font-weight: 500; }
 .image-link { display: block; text-decoration: none; }
 .open { display: block; margin: 4px 0 12px; text-align: right; font-size: 13px; text-decoration: underline; text-underline-offset: .22em; }
 img { display: block; width: 100%; height: auto; }
-.current, .desk { display: none; }
-body:has(#current:checked) .proposal { display: none; }
-body:has(#current:checked) .current { display: block; }
-body:has(#desk:checked) .proposal { display: none; }
-body:has(#desk:checked) .desk { display: block; }
+.variant-b, .variant-c { display: none; }
+body:has(#variant-b:checked) .variant-a,
+body:has(#variant-c:checked) .variant-a { display: none; }
+body:has(#variant-b:checked) .variant-b,
+body:has(#variant-c:checked) .variant-c { display: block; }
 @media (max-width: 760px) {
   main { padding: 20px 16px 48px; }
   nav { gap: 8px 18px; font-size: 13px; }
