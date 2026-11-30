@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>成人学園｜認証モーダル・レターヘッド案</title>
+  <title>成人学園｜認証モーダルの質感比較</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./style.css">
 </head>
@@ -16,20 +16,25 @@
       <a href="https://storybook.jkdv1.net/seijinbu/?path=/story/screens-lp--login">現行のログイン</a>
     </nav>
     <header class="page-heading">
-      <h1>成人学園 <span>レターヘッド案</span></h1>
+      <h1>成人学園 <span>書類の質感比較</span></h1>
       <span class="type">現行UI／画像生成モック</span>
     </header>
     <fieldset class="comparison-controls">
       <legend>表示する案</legend>
-      <label><input id="proposal" type="radio" name="version" value="proposal" checked> B案・画像生成</label>
+      <label><input id="proposal" type="radio" name="version" value="proposal" checked> 机上の書類案</label>
+      <label><input id="letterhead" type="radio" name="version" value="letterhead"> 前のB案</label>
       <label><input id="current" type="radio" name="version" value="current"> 現行UI</label>
     </fieldset>
     <div class="concepts">
       <section aria-labelledby="registration-title">
         <h2 id="registration-title">新規登録</h2>
-        <a class="image-link proposal" href="./registration.webp" target="_blank" rel="noopener" aria-label="B案の新規登録の原寸画像を開く（新しいタブ）">
+        <a class="image-link proposal" href="./registration.webp" target="_blank" rel="noopener" aria-label="机上の書類案の新規登録の原寸画像を開く（新しいタブ）">
           <span class="open">原寸で開く <span aria-hidden="true">↗</span></span>
-          <img src="./registration-preview.webp" width="780" height="1800" alt="B案の入学願書。左上の校章と右上の日付を細罫線でまとめ、表題と記入欄、学校の文章を左揃えにした滑らかな生成りの書類。" fetchpriority="high">
+          <img src="./registration-preview.webp" width="780" height="1800" alt="木の机とプラムの革の面に置かれた薄い入学願書。B案の左揃え書式と右下署名を保ち、接地影とマットなローズ色の操作面で物の存在感を揃えた生成案。" fetchpriority="high">
+        </a>
+        <a class="image-link letterhead" href="./letterhead-registration.webp" target="_blank" rel="noopener" aria-label="前のB案の新規登録の原寸画像を開く（新しいタブ）">
+          <span class="open">原寸で開く <span aria-hidden="true">↗</span></span>
+          <img src="./letterhead-registration-preview.webp" width="780" height="1800" alt="前のB案の入学願書。暗い無地の背景に、滑らかな生成りのレターヘッドとピンクの丸い提出操作を配置した生成案。" loading="lazy">
         </a>
         <a class="image-link current" href="./current-registration.webp" target="_blank" rel="noopener" aria-label="現行の新規登録の原寸画像を開く（新しいタブ）">
           <span class="open">原寸で開く <span aria-hidden="true">↗</span></span>
@@ -38,9 +43,13 @@
       </section>
       <section aria-labelledby="login-title">
         <h2 id="login-title">ログイン・入校手続き</h2>
-        <a class="image-link proposal" href="./login.webp" target="_blank" rel="noopener" aria-label="B案のログインの原寸画像を開く（新しいタブ）">
+        <a class="image-link proposal" href="./login.webp" target="_blank" rel="noopener" aria-label="机上の書類案のログインの原寸画像を開く（新しいタブ）">
           <span class="open">原寸で開く <span aria-hidden="true">↗</span></span>
-          <img src="./login-preview.webp" width="780" height="1800" alt="B案の入校手続き。新規登録と共通のレターヘッドで、左揃えの表題と案内、記入欄、学校からの文章をまとめ、右下に署名を添えた生成案。" loading="lazy">
+          <img src="./login-preview.webp" width="780" height="1800" alt="新規登録と同じ机、革、光の中に置かれた入校手続き。書類の印刷と署名を一体の物として見せ、紙の下に光沢を抑えたログイン操作を置いた生成案。" loading="lazy">
+        </a>
+        <a class="image-link letterhead" href="./letterhead-login.webp" target="_blank" rel="noopener" aria-label="前のB案のログインの原寸画像を開く（新しいタブ）">
+          <span class="open">原寸で開く <span aria-hidden="true">↗</span></span>
+          <img src="./letterhead-login-preview.webp" width="780" height="1800" alt="前のB案の入校手続き。暗い無地の背景に平滑なレターヘッドとピンクの丸いログイン操作を配置した生成案。" loading="lazy">
         </a>
         <a class="image-link current" href="./current-login.webp" target="_blank" rel="noopener" aria-label="現行のログインの原寸画像を開く（新しいタブ）">
           <span class="open">原寸で開く <span aria-hidden="true">↗</span></span>
