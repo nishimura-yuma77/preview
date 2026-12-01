@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>成人学園｜DB変更と関連する認証設計</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<a class="skip" href="#main">変更内容へ</a>
+<main id="main" tabindex="-1">
+  <nav aria-label="資料">
+    <a href="../">プレビュー一覧</a>
+    <a href="https://github.com/nishimura-yuma77/seijinbu/blob/d91b456/src/db/schema.ts#L69-L108">現在のSchema</a>
+    <a href="https://github.com/nishimura-yuma77/seijinbu/blob/d0bb252/docs/DATABASE.dbml#L52-L86">更新後の設計</a>
+    <a href="https://github.com/nishimura-yuma77/seijinbu/blob/d0bb252/docs/auth/SERVER_FUNCTIONS.md#registermember">認証API設計</a>
+    <a href="https://github.com/nishimura-yuma77/seijinbu/blob/d0bb252/docs/screens/lp.md">画面設計</a>
+  </nav>
+  <header>
+    <div class="project">成人学園</div>
+    <div class="heading"><h1>DB変更と関連する認証設計</h1><span class="stage">設計・未適用</span></div>
+  </header>
+
+  <section aria-labelledby="related">
+    <div class="section-heading"><h2 id="related">DBからAPI・画面へ</h2></div>
+    <div class="impact-heading" aria-hidden="true"><span>DBの判断</span><span>API・メール</span><span>利用者の操作・結果</span></div>
+    <div class="impact">
+      <h3>管理者なしの発行<br>＋ 本人確認用途</h3>
+      <div><h4 class="mobile-label">API・メール</h4><ul><li>共通ユーザーと本人確認リンクを一括作成</li><li>本人確認メール：24時間</li><li>再送：60秒間隔、最新リンクへ切替</li></ul></div>
+      <div><h4 class="mobile-label">利用者の操作・結果</h4><ol><li>無料会員登録</li><li>本人確認待ち・メール再送</li><li>メールから本人確認 → 読者ログイン</li></ol></div>
+    </div>
+    <div class="impact">
+      <h3>再設定受付テーブル</h3>
+      <div><h4 class="mobile-label">API・メール</h4><ul><li>正規化メールのハッシュで60秒の受付間隔を管理</li><li>未登録メールも受付を記録</li><li>有効な本人確認済みユーザーへ1時間のリンクを送信</li></ul></div>
+      <div><h4 class="mobile-label">利用者の操作・結果</h4><ol><li>再設定申し込み</li><li>登録有無で同じ受付結果</li><li>メールから新パスワードを設定</li><li>ログインへ進む</li></ol></div>
+    </div>
+    <div class="impact">
+      <h3>用途のCHECK<br>＋ 既存リンク状態</h3>
+      <div><h4 class="mobile-label">API・メール</h4><ul><li>本人確認とパスワード設定で用途を照合</li><li>既存の管理者向け招待APIは本人確認用途を除外</li><li>再発行時に旧リンクを失効</li></ul></div>
+      <div><h4 class="mobile-label">利用者の操作・結果</h4><ul><li>本人確認リンクはパスワード設定に流用不可</li><li>旧・使用済み・期限外のリンクはエラー</li><li>本人確認は再送、再設定は申し込み直し</li></ul></div>
+    </div>
+    <div class="impact">
+      <h3>既存ユーザー共用<br>＋ セッション世代</h3>
+      <div><h4 class="mobile-label">API・メール</h4><ul><li>通常の読者ログインはメール＋パスワード</li><li>読者セッション：30日アイドル期限</li><li>再設定でパスワード更新・リンク消費・世代更新を一括確定</li></ul></div>
+      <div><h4 class="mobile-label">利用者の操作・結果</h4><ul><li>既存アクター・管理者も同じ資格を使用</li><li>再設定で読者・スタジオ・管理画面の全セッション失効</li><li>再設定完了後はパスワードでログイン</li></ul></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="return-path">
+    <div class="section-heading"><h2 id="return-path">戻り先はメールURLと画面で引き継ぐ</h2></div>
+    <div class="ownership" role="img" aria-label="戻り先の保持先を、DBのreturn_toからメールURLのreturnToと画面の状態へ変更">
+      <div class="previous"><span>変更前の設計</span><strong>DB</strong><code>return_to</code></div>
+      <span class="ownership-arrow" aria-hidden="true">→</span>
+      <div class="current"><span>合意後の設計</span><strong>メールURL → 画面</strong><code>returnTo</code></div>
+    </div>
+    <h3>記事から本人確認する場合</h3>
+    <ol class="path-flow" aria-label="本人確認後の戻り先">
+      <li><strong>元の記事</strong><span>戻り先を保持</span></li>
+      <li><strong>登録・再送API</strong><span>戻り先をメールURLへ</span></li>
+      <li><strong>メール → LP</strong><span>URLから画面へ引継ぎ</span></li>
+      <li><strong>本人確認API</strong><span>成功 ＋ 読者ログイン</span></li>
+      <li><strong>画面でパス検証</strong><span>元の記事へ戻る</span></li>
+    </ol>
+    <h3>パスワード再設定の場合</h3>
+    <ol class="path-flow" aria-label="再設定後の戻り先">
+      <li><strong>再設定申し込み</strong><span>戻り先をメールURLへ</span></li>
+      <li><strong>メール → LP</strong><span>URLから画面へ引継ぎ</span></li>
+      <li><strong>再設定API</strong><span>パスワード更新成功</span></li>
+      <li><strong>ログイン画面</strong><span>戻り先を保持してログイン</span></li>
+      <li><strong>画面でパス検証</strong><span>元の記事へ戻る</span></li>
+    </ol>
+    <dl class="retained-definitions return-rules">
+      <div><dt>LP起点・不正なパス・未指定</dt><dd><code>/</code></dd></div>
+      <div><dt>モーダル切替・申し込み直し</dt><dd>画面で戻り先を保持</dd></div>
+      <div><dt>メールURL</dt><dd><code>/?auth=verify-email&amp;token=…&amp;returnTo=…</code><code>/?auth=reset-password&amp;token=…&amp;returnTo=…</code></dd></div>
+    </dl>
+    <details>
+      <summary>戻り先に関わるAPIの入出力</summary>
+      <table aria-label="戻り先に関わるAPIの入出力">
+        <thead><tr><th scope="col">API</th><th scope="col">入力</th><th scope="col">成功時</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">登録・本人確認メール再送・再設定申し込み</th><td><code>email</code><br>＋ <code>returnTo</code><span class="value">登録時は <code>password</code> も入力</span></td><td>確認待ち／受付結果<br>＋ 再送可能時刻</td></tr>
+          <tr><th scope="row">本人確認・再設定リンク照合</th><td><code>token</code></td><td><code>{ ok: true }</code></td></tr>
+          <tr><th scope="row">パスワード再設定</th><td><code>token</code><br>＋ <code>password</code></td><td><code>{ ok: true }</code></td></tr>
+          <tr><th scope="row">ログイン</th><td><code>email</code><br>＋ <code>password</code></td><td><code>{ ok: true }</code></td></tr>
+        </tbody>
+      </table>
+    </details>
+  </section>
+
+  <section aria-labelledby="invitations">
+    <div class="section-heading"><h2 id="invitations"><code>user_<wbr>invitations</code></h2><span class="badge changed">変更</span></div>
+    <table class="comparison" aria-labelledby="invitations">
+      <colgroup><col class="field-column"><col class="before-column"><col class="after-column"></colgroup>
+      <thead><tr><th scope="col">項目</th><th scope="col">現在のSchema</th><th scope="col">更新後の設計</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row"><span class="logical">発行元</span><code>created_<wbr>by_<wbr>admin_<wbr>id</code></th>
+          <td><code>integer</code><span class="value">必須</span><a class="reference" href="#existing">admins.id</a></td>
+          <td class="changed-cell"><code>integer</code><strong class="value">NULL可</strong><a class="reference" href="#existing">admins.id</a></td>
+        </tr>
+        <tr>
+          <th scope="row"><span class="logical">用途の型</span><code>purpose</code></th>
+          <td><div class="values"><code>account_<wbr>setup</code><code>password<wbr>_reset</code></div></td>
+          <td class="changed-cell"><div class="values"><code>account_<wbr>setup</code><code>password<wbr>_reset</code><code class="addition">＋ email_<wbr>verification</code></div></td>
+        </tr>
+        <tr>
+          <th scope="row">DBのCHECK</th>
+          <td class="absent">なし</td>
+          <td class="added-cell"><strong class="addition">＋ 3件</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="checks">
+      <h3>用途と発行元のDB制約</h3>
+      <table aria-label="更新後に許可する用途と発行元">
+        <thead><tr><th scope="col">許可する用途</th><th scope="col">発行元管理者</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>account_<wbr>setup</code></th><td>管理者必須</td></tr>
+          <tr class="added-row"><th scope="row"><code>email_<wbr>verification</code><span class="addition">追加</span></th><td><code>NULL</code></td></tr>
+          <tr><th scope="row"><code>password_<wbr>reset</code></th><td>管理者 または <code>NULL</code></td></tr>
+        </tbody>
+      </table>
+      <details>
+        <summary>CHECK定義</summary>
+        <div class="sql" tabindex="0" role="region" aria-label="追加するCHECK定義"><pre><code>purpose IN (
+  'account_setup',
+  'email_verification',
+  'password_reset'
+)
+
+purpose &lt;&gt; 'account_setup'
+  OR created_by_admin_id IS NOT NULL
+
+purpose &lt;&gt; 'email_verification'
+  OR created_by_admin_id IS NULL</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section aria-labelledby="reset-requests">
+    <div class="section-heading"><h2 id="reset-requests"><code>password_<wbr>reset_<wbr>requests</code></h2><span class="badge added">新規</span></div>
+    <table aria-labelledby="reset-requests">
+      <thead><tr><th scope="col">列</th><th scope="col">型</th><th scope="col">制約</th></tr></thead>
+      <tbody>
+        <tr class="added-row"><th scope="row"><span class="logical">受付メールのハッシュ</span><code>email_<wbr>hash</code></th><td><code>text</code></td><td><strong>主キー</strong><span class="value">必須</span></td></tr>
+        <tr class="added-row"><th scope="row"><span class="logical">最終受付日時</span><code>requested_<wbr>at</code></th><td><code>text</code></td><td>必須</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="existing">
+    <div class="section-heading"><h2 id="existing">継続する定義</h2><span class="badge retained">変更なし</span></div>
+    <dl class="retained-definitions">
+      <div><dt><code>users</code></dt><dd>既存アカウントを共用</dd></div>
+      <div><dt><code>admins.id</code></dt><dd>発行元管理者の外部キー参照先</dd></div>
+      <div><dt>リンクの状態</dt><dd><code>expires_at</code><code>used_at</code><code>revoked_at</code></dd></div>
+      <div><dt>ユーザー単位の部分一意索引</dt><dd><code>UNIQUE (user_id)<br>WHERE used_at IS NULL<br>  AND revoked_at IS NULL</code></dd></div>
+    </dl>
+  </section>
+</main>
+</body>
+</html>
