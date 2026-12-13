@@ -2,6 +2,7 @@ name: swb-rl
 
 services:
   api:
+    profiles: [local]
     build:
       context: .
       dockerfile: Dockerfile.api
@@ -34,7 +35,7 @@ services:
       timeout: 10s
       start_period: 90s
       retries: 3
-    restart: unless-stopped
+    restart: "no"
     logging:
       driver: json-file
       options:
@@ -42,7 +43,8 @@ services:
         max-file: "3"
 
   ui:
-    image: node:24.22.2-bookworm-slim
+    profiles: [local]
+    image: node:24.24.0-bookworm-slim
     init: true
     network_mode: host
     user: "1000:1000"
@@ -62,7 +64,7 @@ services:
       timeout: 10s
       start_period: 30s
       retries: 3
-    restart: unless-stopped
+    restart: "no"
     logging:
       driver: json-file
       options:

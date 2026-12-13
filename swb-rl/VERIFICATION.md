@@ -1,5 +1,8 @@
 # Deployment verification — 2026-12-13
 
+**Historical record of the initial deployment. Publication was subsequently
+withdrawn. Current state and security-update checks are in [SECURITY.md](SECURITY.md).**
+
 ## Result
 
 The single-user AI simulator is deployed at **https://swb-rl.jkdv1.net/**.

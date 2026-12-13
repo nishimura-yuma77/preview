@@ -47,9 +47,10 @@ validation and reload/recreation in addition to syncing the repository.
 
 ## SWB-RL AI matches
 
-The single-user simulator is served at https://swb-rl.jkdv1.net/ through this
-nginx. The application runs in a separate Docker Compose project with
-CPU-only inference and the upstream production UI. See
+Publication at https://swb-rl.jkdv1.net/ has been withdrawn: nginx returns 410
+for both the UI and API, and application containers have been removed. Models
+and history remain available for explicitly enabled local verification. See
 [`swb-rl/README.md`](swb-rl/README.md) for setup and operations, and
 [`swb-rl/VERIFICATION.md`](swb-rl/VERIFICATION.md) for deployment checks and the
-upstream test-suite limitations.
+upstream test-suite limitations. The current withdrawal and dependency-audit
+results are in [`swb-rl/SECURITY.md`](swb-rl/SECURITY.md).
