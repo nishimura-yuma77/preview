@@ -9,7 +9,7 @@ dependency updates and verification results.
 
 | Component | Location / address |
 | --- | --- |
-| Upstream checkout | `/home/pm/workspace/swb-rl` |
+| Private source checkout | `/home/pm/workspace/swb-rl` |
 | Deployment worktree (this directory's parent) | `/home/pm/workspace/swb-rl-deployment` |
 | Python inference service (local profile only) | `127.0.0.1:8765` |
 | Production vinext UI (local profile only) | `127.0.0.1:3018` |
@@ -37,7 +37,7 @@ services does not restore public access.
 - Upstream: https://github.com/jacklee12312/SWB-RL
 - Original source baseline: `193e704`; security updates are on
   `fix/security-dependencies` at `01a25cc` in
-  https://github.com/nishimura-yuma77/SWB-RL (draft PR #1).
+  https://github.com/nishimura-yuma77/swb-rl-private (draft PR #1).
 - Research release: `league-g001-resume`; `scripts.bootstrap` verifies every
   downloaded archive's size and SHA-256 against `releases/latest.json`.
 - Six published generation-001 policies (`seed_20260903`–`seed_20260908`),
@@ -54,6 +54,27 @@ Source SHA-256 and learner-step provenance are embedded. The original release
 files are preserved; the exports omit optimizer/trajectory state and cannot be
 used to resume training. The simulator retains all upstream version checks.
 
+## Repository migration status
+
+The active development repository is the independent **private** repository
+`nishimura-yuma77/swb-rl-private` (`isFork=false`). Its two branches and release
+tag preserve the original 239-commit history, including security fix `01a25cc`.
+A fresh bare clone passed `git fsck --full`; all branch/tag object IDs and the
+reachable commit count match the original checkout. Draft security PR #1 was
+recreated at https://github.com/nishimura-yuma77/swb-rl-private/pull/1.
+
+Local `origin` points to the private repository; the public original remains
+available as the read-source remote `upstream`. The old writable `fork` remote
+was removed. Application code, models, and saved histories were not changed by
+the migration.
+
+Deleting the old public fork `nishimura-yuma77/SWB-RL` was rejected with HTTP 403
+because the GitHub credential lacks `delete_repo`. The user deferred additional
+authorization, so **the public fork still exists** and the private repository
+has **not** been renamed to `SWB-RL`. Both actions are pending that approval.
+The pending device-authorization process was stopped. Web publication remains
+withdrawn independently of repository visibility.
+
 ## Recreate the environment
 
 The paths below are the current server paths. Run as `pm` (UID/GID 1000), with
@@ -62,7 +83,7 @@ mount location; set it consistently on every application Compose command.
 
 ```sh
 # First checkout only; don't overwrite a checkout with local work.
-git clone --branch fix/security-dependencies https://github.com/nishimura-yuma77/SWB-RL.git /home/pm/workspace/swb-rl
+git clone --branch fix/security-dependencies git@github.com:nishimura-yuma77/swb-rl-private.git /home/pm/workspace/swb-rl
 git -C /home/pm/workspace/swb-rl checkout 01a25cc
 
 # From /home/pm/workspace/swb-rl:

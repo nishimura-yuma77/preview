@@ -1,8 +1,13 @@
 # Publication withdrawal and dependency updates — 2026-12-13
 
-Application source update: [SWB-RL draft PR #1](https://github.com/nishimura-yuma77/SWB-RL/pull/1),
+Application source update: [private SWB-RL draft PR #1](https://github.com/nishimura-yuma77/swb-rl-private/pull/1),
 commit `01a25cc`. Infrastructure changes update
 [preview draft PR #17](https://github.com/nishimura-yuma77/preview/pull/17).
+
+The source history and security branch have been copied to an independent
+private repository and verified with a fresh clone. The old public fork's
+deletion and the planned private-repository rename are pending `delete_repo`
+authorization; the user deferred approval. See [README.md](README.md#repository-migration-status).
 
 ## Current state
 
