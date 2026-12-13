@@ -1,12 +1,11 @@
 services:
   nginx:
     image: nginx:stable-alpine
-    ports:
-      - "80:80"
-      - "443:443"
+    network_mode: host
     volumes:
       - ./previews:/usr/share/nginx/html:ro
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${SWB_NGINX_CONF:-/home/pm/workspace/swb-rl-deployment/swb-rl/nginx-https.conf}:/etc/nginx/conf.d/swb-rl.conf:ro
       - ./certbot/www:/var/www/certbot:ro
       - ./certbot/conf:/etc/letsencrypt:ro
     restart: unless-stopped

@@ -1,0 +1,18 @@
+FROM python:3.13-slim
+
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
+    OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends git \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --uid 1000 swb
+
+# CPU-only inference: avoid downloading the CUDA runtime on this server.
+RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.10.0 \
+    && pip install --no-cache-dir \
+       'numpy>=2.3,<3' 'gymnasium>=1.3,<2' 'pettingzoo>=1.26.1,<2' \
+       'psutil>=6,<8' 'Pillow>=10,<13' 'zxing-cpp>=3,<4'
+
+WORKDIR /app
+ENV PYTHONPATH=/app
+USER swb

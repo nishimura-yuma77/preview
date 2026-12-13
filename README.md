@@ -44,3 +44,12 @@ Renewal output is written to `/srv/certbot/logs/renewal.log`.
 
 Changes to Docker or nginx configuration require the appropriate configuration
 validation and reload/recreation in addition to syncing the repository.
+
+## SWB-RL AI matches
+
+The single-user simulator is served at https://swb-rl.jkdv1.net/ through this
+nginx. The application runs in a separate Docker Compose project with
+CPU-only inference and the upstream production UI. See
+[`swb-rl/README.md`](swb-rl/README.md) for setup and operations, and
+[`swb-rl/VERIFICATION.md`](swb-rl/VERIFICATION.md) for deployment checks and the
+upstream test-suite limitations.
