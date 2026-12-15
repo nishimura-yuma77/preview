@@ -1,7 +1,9 @@
 # Deployment verification — 2026-12-13
 
-**Historical record of the initial deployment. Publication was subsequently
-withdrawn. Current state and security-update checks are in [SECURITY.md](SECURITY.md).**
+**Historical record of the initial deployment.** Publication was subsequently
+withdrawn, then resumed on user request. See [REPUBLISH.md](REPUBLISH.md) for
+the current Japanese deployment and [SECURITY.md](SECURITY.md) for the earlier
+dependency-update and withdrawal record.
 
 ## Result
 

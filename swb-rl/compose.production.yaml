@@ -1,0 +1,8 @@
+# 本番公開時だけ明示的に追加する。単体のcompose.yamlはローカル確認用のまま。
+services:
+  api:
+    profiles: [production]
+    restart: unless-stopped
+  ui:
+    profiles: [production]
+    restart: unless-stopped

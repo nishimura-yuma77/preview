@@ -1,5 +1,7 @@
 # Publication withdrawal and dependency updates — 2026-12-13
 
+> この文書は公開停止・依存修正・移行時点の履歴です。その後のユーザー依頼による日本語版の公開再開は [REPUBLISH.md](REPUBLISH.md)、現在の運用は [README.md](README.md) を参照してください。
+
 Application source update: [private SWB-RL draft PR #1](https://github.com/nishimura-yuma77/swb-rl-private/pull/1),
 commit `01a25cc`. Infrastructure changes update
 [preview draft PR #17](https://github.com/nishimura-yuma77/preview/pull/17).

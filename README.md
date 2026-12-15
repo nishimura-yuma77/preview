@@ -47,10 +47,8 @@ validation and reload/recreation in addition to syncing the repository.
 
 ## SWB-RL AI matches
 
-Publication at https://swb-rl.jkdv1.net/ has been withdrawn: nginx returns 410
-for both the UI and API, and application containers have been removed. Models
-and history remain available for explicitly enabled local verification. See
-[`swb-rl/README.md`](swb-rl/README.md) for setup and operations, and
-[`swb-rl/VERIFICATION.md`](swb-rl/VERIFICATION.md) for deployment checks and the
-upstream test-suite limitations. The current withdrawal and dependency-audit
-results are in [`swb-rl/SECURITY.md`](swb-rl/SECURITY.md).
+日本語版を https://swb-rl.jkdv1.net/ で公開しています。アプリのソースはprivateのままです。
+本番は専用のCompose追加設定で起動し、API・UIのループバック待ち受けへnginxから転送します。
+構築・運用は [`swb-rl/README.md`](swb-rl/README.md)、
+今回の検証結果は [`swb-rl/REPUBLISH.md`](swb-rl/REPUBLISH.md) を参照してください。
+初回公開・停止・脆弱性対応の記録は `swb-rl/VERIFICATION.md` と `swb-rl/SECURITY.md` に保持しています。

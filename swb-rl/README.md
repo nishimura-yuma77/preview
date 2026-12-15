@@ -1,191 +1,131 @@
-# SWB-RL single-user AI match deployment
+# SWB-RL 日本語版の公開・運用
 
-**Publication withdrawn.** `https://swb-rl.jkdv1.net/` returns **410 Gone** for
-the UI and all API paths. The API/UI containers are removed. Models, images,
-source, and match history are retained. See [SECURITY.md](SECURITY.md) for the
-dependency updates and verification results.
+**公開URL： https://swb-rl.jkdv1.net/**
 
-## Layout
+ユーザーの公開再開依頼により、日本語化済みのprivateリポジトリの`main`を配信しています。
+今回の公開・検証記録は [REPUBLISH.md](REPUBLISH.md) を参照してください。
+GitHubリポジトリは引き続きprivateです。
 
-| Component | Location / address |
-| --- | --- |
-| Private source checkout | `/home/pm/workspace/swb-rl` |
-| Deployment worktree (this directory's parent) | `/home/pm/workspace/swb-rl-deployment` |
-| Python inference service (local profile only) | `127.0.0.1:8765` |
-| Production vinext UI (local profile only) | `127.0.0.1:3018` |
-| HTTPS / reverse proxy | Existing `/srv/compose.yaml` nginx service |
-| Images | Upstream checkout `data/card_images/` |
-| Original release files | Upstream checkout `data/checkpoints/` |
-| Inference-only policies | Upstream checkout `data/checkpoints/web_inference/` |
-| Persisted match histories | Upstream checkout `data/match_history/` |
+## 現在の構成
 
-This is the existing upstream **single-user** simulator. All browsers share
-one match. Refreshing the page reconnects to that in-memory match; starting a
-new match abandons the previous one. Restarting the API loses the live match,
-but saved history JSON remains on the host. There is no multi-user session
-separation. The existing Chinese-language UI is used unchanged.
+| 対象 | 場所・バージョン |
+|---|---|
+| アプリのソース | `/home/pm/workspace/swb-rl` |
+| ソース管理 | `nishimura-yuma77/swb-rl-private`、`main`、`c614ad9` |
+| 公開設定の作業ツリー | `/home/pm/workspace/swb-rl-deployment` |
+| 対戦・推論API | Docker `swb-rl-api-1`、`127.0.0.1:8765` |
+| 日本語の本番UI | Docker `swb-rl-ui-1`、`127.0.0.1:3018` |
+| HTTPS | 既存の `/srv/compose.yaml` のnginx |
+| Node | `24.24.0-bookworm-slim` |
+| CPU推論 | PyTorch 2.13.0、Pillow 13.0.0、filelock 4.5.3、setuptools 84.2.1 |
+| モデル | generation-001の6モデル、既定は`seed_20260903` |
+| デッキ | 検証済み固定デッキ8種類 |
 
-Both application ports listen only on loopback when explicitly started with
-`--profile local`. The API and UI run as UID/GID 1000, have healthchecks, rotate
-logs, and use `restart: "no"`. Ordinary Compose startup does not start them.
-The source tree is read-only; only the match-history subdirectory is writable.
-nginx contains no upstream/proxy routes for this application, so starting local
-services does not restore public access.
+APIとUIはループバックだけで待ち受け、外部からはnginxのHTTPS経由で利用します。
+ユーザーID/GIDは1000。ソースは読み取り専用でマウントし、対戦履歴だけを書き込み可能にしています。
 
-## Source and model versions
+1人用の対戦サービスです。複数ブラウザは同じ対戦を参照し、新しい対戦を始めると前の対戦は中断扱いになります。
+ページの再読み込みでは進行中の対戦へ戻れます。APIを再起動すると進行中の対戦は失われますが、履歴JSONは残ります。
 
-- Upstream: https://github.com/jacklee12312/SWB-RL
-- Original source baseline: `193e704`; security updates are on
-  `fix/security-dependencies` at `01a25cc` in
-  https://github.com/nishimura-yuma77/swb-rl-private (draft PR #1).
-- Research release: `league-g001-resume`; `scripts.bootstrap` verifies every
-  downloaded archive's size and SHA-256 against `releases/latest.json`.
-- Six published generation-001 policies (`seed_20260903`–`seed_20260908`),
-  defaulting to `seed_20260903` (1,251,592 learner decisions).
-- Eight validated fixed-deck profiles are selectable in the existing UI.
-- CPU-only PyTorch 2.13.0; no local training or GPU is required.
+## 本番起動と停止
 
-The release's league configs contain Windows-only external-opponent manifest
-paths. The simulator constructs a `PPOTrainer` on load, even for human-vs-AI
-inference. `prepare_inference.py` exports **separate inference-only files**
-with training-opponent dependencies disabled. Every policy tensor is compared
-with `torch.equal` after serialization, and experiment versions remain exact.
-Source SHA-256 and learner-step provenance are embedded. The original release
-files are preserved; the exports omit optimizer/trajectory state and cannot be
-used to resume training. The simulator retains all upstream version checks.
+単体の`compose.yaml`は引き続きローカル検証用です。本番では追加設定を明示します。
+本番用追加設定で`production`プロファイルと`restart: unless-stopped`を有効にし、ログをローテーションします。
 
-## Repository migration status
-
-The active development repository is the independent **private** repository
-`nishimura-yuma77/swb-rl-private` (`isFork=false`). Its two branches and release
-tag preserve the original 239-commit history, including security fix `01a25cc`.
-A fresh bare clone passed `git fsck --full`; all branch/tag object IDs and the
-reachable commit count match the original checkout. Draft security PR #1 was
-recreated at https://github.com/nishimura-yuma77/swb-rl-private/pull/1.
-
-Local `origin` points to the private repository; the public original remains
-available as the read-source remote `upstream`. The old writable `fork` remote
-was removed. Application code, models, and saved histories were not changed by
-the migration.
-
-Deleting the old public fork `nishimura-yuma77/SWB-RL` was rejected with HTTP 403
-because the GitHub credential lacks `delete_repo`. The user deferred additional
-authorization, so **the public fork still exists** and the private repository
-has **not** been renamed to `SWB-RL`. Both actions are pending that approval.
-The pending device-authorization process was stopped. Web publication remains
-withdrawn independently of repository visibility.
-
-## Recreate the environment
-
-The paths below are the current server paths. Run as `pm` (UID/GID 1000), with
-Docker Compose and Node.js 22+ available. `SWB_SOURCE` can override the source
-mount location; set it consistently on every application Compose command.
+以下は公開設定の作業ツリーから実行します。
 
 ```sh
-# First checkout only; don't overwrite a checkout with local work.
-git clone --branch fix/security-dependencies git@github.com:nishimura-yuma77/swb-rl-private.git /home/pm/workspace/swb-rl
-git -C /home/pm/workspace/swb-rl checkout 01a25cc
+docker compose -f swb-rl/compose.yaml -f swb-rl/compose.production.yaml --profile production config --quiet
+docker compose -f swb-rl/compose.yaml -f swb-rl/compose.production.yaml --profile production up -d --wait --wait-timeout 180
+docker compose -f swb-rl/compose.yaml -f swb-rl/compose.production.yaml --profile production ps
+docker compose -f swb-rl/compose.yaml -f swb-rl/compose.production.yaml --profile production logs --tail 100 api ui
+```
 
-# From /home/pm/workspace/swb-rl:
-python3 -u -m scripts.bootstrap --release latest
-python3 -u -m scripts.download_card_images --workers 4
-mkdir -p data/match_history
+公開を停止する依頼があった場合は、先にnginxを画面・APIとも410応答へ切り替えて検証・reloadし、次にアプリを停止します。
 
-# From /home/pm/workspace/swb-rl/simulator-ui:
-npm ci
-NEXT_PUBLIC_SWB_API_BASE='' npm run build
-node --test tests/rendered-html.test.mjs
-npm run lint
+```sh
+docker compose -f swb-rl/compose.yaml -f swb-rl/compose.production.yaml --profile production down
+```
 
-# From /home/pm/workspace/swb-rl-deployment:
-docker compose -f swb-rl/compose.yaml --profile local build api
-docker run --rm \
-  -v /home/pm/workspace/swb-rl:/app \
-  -v /home/pm/workspace/swb-rl-deployment/swb-rl:/deploy:ro \
-  swb-rl-api:local python /deploy/prepare_inference.py
+ローカル検証では元の設定だけを使用できます。プロジェクト名とポートは本番と共通なので、本番稼働中に併用しないでください。
+
+```sh
 docker compose -f swb-rl/compose.yaml --profile local up -d --wait --wait-timeout 180
-# Shut down again when local verification is finished:
 docker compose -f swb-rl/compose.yaml --profile local down
 ```
 
-The empty `NEXT_PUBLIC_SWB_API_BASE` is **build-time configuration**. It makes
-browser API and image requests use the same HTTPS origin as the UI. Rebuild
-after changing it. Never use the development server for public serving.
+## ソース更新と本番ビルド
 
-## Withdrawn public endpoint and nginx
-
-DNS A record: `swb-rl.jkdv1.net` → `210.131.219.238`.
-
-The root Compose file mounts this deployment worktree's nginx configuration as
-an additional `conf.d/swb-rl.conf`. It returns 410 for HTTP and HTTPS and has no
-application proxy. Existing sites retain their config and mounts. ACME requests
-remain available on HTTP so the existing certificate-renewal cron still works.
-Do not restore proxy routes or public access without a new user request.
-
-If restoring this infrastructure on a server without a certificate, the
-HTTP-only bootstrap config serves ACME challenges and returns 503 elsewhere:
+未コミットの作業を保持し、`main`をfast-forwardできることを確認してから更新します。
 
 ```sh
-SWB_NGINX_CONF=/home/pm/workspace/swb-rl-deployment/swb-rl/nginx-http.conf \
-  docker compose -f /srv/compose.yaml run --rm --no-deps -T nginx nginx -t
-SWB_NGINX_CONF=/home/pm/workspace/swb-rl-deployment/swb-rl/nginx-http.conf \
-  docker compose -f /srv/compose.yaml up -d --no-deps nginx
-docker compose -f /srv/compose.yaml run --rm -T certbot certonly \
-  --webroot --webroot-path /var/www/certbot \
-  --cert-name swb-rl.jkdv1.net -d swb-rl.jkdv1.net \
-  --non-interactive --agree-tos --register-unsafely-without-email
-
-# After successful certificate issuance, the default mount keeps HTTP/HTTPS 410:
-docker compose -f /srv/compose.yaml run --rm --no-deps -T nginx nginx -t
-docker compose -f /srv/compose.yaml up -d --no-deps nginx
+git -C /home/pm/workspace/swb-rl status --short --branch
+git -C /home/pm/workspace/swb-rl switch main
+git -C /home/pm/workspace/swb-rl pull --ff-only origin main
 ```
 
-Certificates stay in ignored `/srv/certbot/conf/`. The existing twice-daily
-`/srv/scripts/renew-certificates.sh` cron handles renewal and nginx reload for
-this certificate too. The certificate does not enable application access.
+本番と同じNodeで、ホストのUIディレクトリへビルドします。
+`NEXT_PUBLIC_SWB_API_BASE`を空にすることで、API・画像も同一HTTPSオリジンへ接続します。
 
-Changing a **mount path** requires container recreation with `up -d`.
-For ordinary in-place nginx config edits, validate and reload:
+```sh
+docker run --rm --user 1000:1000 -e HOME=/tmp -e NEXT_PUBLIC_SWB_API_BASE= \
+  -v /home/pm/workspace/swb-rl/simulator-ui:/app -w /app \
+  node:24.24.0-bookworm-slim sh -c \
+  'npm ci --ignore-scripts && npm test && npm run lint && npm audit --audit-level=low'
+```
+
+稼働中のビルド更新ではUIの再起動が必要です。APIソースを更新した場合はAPIも再起動します。
+API再起動は対戦を中断するため、プレイ中でないことを確認してください。
+
+## nginx・DNS・証明書
+
+- DNS Aレコード：`swb-rl.jkdv1.net` → `210.131.219.238`
+- `/srv/compose.yaml`が、この作業ツリーの`nginx-https.conf`を`conf.d/swb-rl.conf`としてマウントします。
+- HTTPはHTTPSへ301リダイレクト。HTTPのACME確認用パスは維持します。
+- `/api/`は8765へ、それ以外は3018へ転送します。
+- 証明書は `/srv/certbot/conf/`。既存の1日2回の更新cronが更新・reloadします。
+- 初回証明書の発行前だけ、HTTP用の`nginx-http.conf`を使用します。
+
+設定を変更したら、必ず検証してから反映します。
 
 ```sh
 docker compose -f /srv/compose.yaml exec -T nginx nginx -t
 docker compose -f /srv/compose.yaml exec -T nginx nginx -s reload
 ```
 
-## Operations and verification
+reload直後は旧workerが410を返す場合があるため、少し待って再確認します。
+マウント先ファイルのパスを変更した場合は、reloadではなくnginxコンテナの再作成が必要です。
+
+## データと監査
+
+ソースディレクトリ内の以下を使用します。
+
+| データ | 保存先 |
+|---|---|
+| 元のリリース資産 | `data/checkpoints/` |
+| 推論専用モデル | `data/checkpoints/web_inference/` |
+| カード画像 | `data/card_images/` |
+| 対戦履歴 | `data/match_history/` |
+
+リリース`league-g001-resume`は、アプリの`python -m scripts.bootstrap --release latest`でサイズ・SHA-256を検証して導入します。
+`prepare_inference.py`はWindowsの学習用パスへの依存を除いた推論専用ファイルを別途作成し、元モデルの全テンソルとバージョンが不変であることを確認します。
+元のチェックポイントは保持し、推論専用ファイルで学習は再開しません。
+
+Pythonの監査では、CPU版PyTorchの`+cpu`を上流版に対応付け、監査から除外しないようにしています。
 
 ```sh
-# From the deployment worktree:
-docker compose -f swb-rl/compose.yaml --profile local ps
-docker compose -f swb-rl/compose.yaml --profile local up -d --wait --wait-timeout 180
-docker compose -f swb-rl/compose.yaml --profile local logs --tail 100 api ui
+docker run --rm --user root \
+  -v /home/pm/workspace/swb-rl-deployment/swb-rl:/deploy:ro \
+  swb-rl-api:local sh -c \
+  'pip install --quiet --no-cache-dir pip-audit && python /deploy/audit_python.py'
+```
 
-docker run --rm \
-  -v /home/pm/workspace/swb-rl-deployment/swb-rl:/deploy:ro -w /deploy \
-  swb-rl-api:local python -m unittest -v test_prepare_inference
+対戦の通し検証は新しい対戦を作成するため、他のブラウザでプレイ中に実行しないでください。
 
-# Starts and completes a NEW match: run when nobody is playing.
+```sh
 python3 swb-rl/smoke_api.py --url http://127.0.0.1:8765
-docker compose -f swb-rl/compose.yaml --profile local down
 ```
 
-The smoke test checks API health, model/deck availability, hidden AI hand,
-image PNG delivery, rejection of illegal actions, real AI inference through
-match completion, and persisted history. For a local-only test use
-`--url http://127.0.0.1:8765`.
-
-For upstream Python verification (source mount writable for test artifacts):
-
-```sh
-docker run --rm -e PYTHONPYCACHEPREFIX=/tmp/pycache \
-  -v /home/pm/workspace/swb-rl:/app swb-rl-api:local \
-  python -m unittest discover -s tests -v
-docker run --rm -e PYTHONPYCACHEPREFIX=/tmp/pycache \
-  -v /home/pm/workspace/swb-rl:/app swb-rl-api:local \
-  python -m compileall -q swb scripts tests
-```
-
-Back up `data/match_history/` for game records. Model and image files can be
-downloaded again using the pinned source/release; they are not committed here.
-Automatic application restart is disabled. The shared server has not been
-rebooted as part of the verification.
+アプリ側の日本語資料は `docs/japanese_index.md`、画面の検証は `docs/japanese_ui_verification.md` が入口です。
+初回公開・公開停止・依存修正・移行時点の記録は [VERIFICATION.md](VERIFICATION.md) と [SECURITY.md](SECURITY.md) に保持しています。
+公開fork削除とprivateリポジトリの正式名への改名は、以前からの権限承認待ちのままです。
