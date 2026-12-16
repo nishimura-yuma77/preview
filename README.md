@@ -44,3 +44,11 @@ Renewal output is written to `/srv/certbot/logs/renewal.log`.
 
 Changes to Docker or nginx configuration require the appropriate configuration
 validation and reload/recreation in addition to syncing the repository.
+
+## SWB-RL AI matches
+
+日本語版を https://swb-rl.jkdv1.net/ で公開しています。アプリのソースはprivateのままです。
+本番は専用のCompose追加設定で起動し、API・UIのループバック待ち受けへnginxから転送します。
+構築・運用は [`swb-rl/README.md`](swb-rl/README.md)、
+今回の検証結果は [`swb-rl/REPUBLISH.md`](swb-rl/REPUBLISH.md) を参照してください。
+初回公開・停止・脆弱性対応の記録は `swb-rl/VERIFICATION.md` と `swb-rl/SECURITY.md` に保持しています。

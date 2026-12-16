@@ -1,0 +1,72 @@
+name: swb-rl
+
+services:
+  api:
+    profiles: [local]
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    image: swb-rl-api:local
+    init: true
+    network_mode: host
+    user: "1000:1000"
+    command:
+      - python
+      - -m
+      - scripts.run_match_simulator
+      - --no-frontend
+      - --no-browser
+      - --host
+      - 127.0.0.1
+      - --port
+      - "8765"
+      - --checkpoint
+      - data/checkpoints/web_inference/seed_20260903.pt
+      - --checkpoint-directory
+      - data/checkpoints/web_inference
+      - --device
+      - cpu
+    volumes:
+      - ${SWB_SOURCE:-/home/pm/workspace/swb-rl}:/app:ro
+      - ${SWB_SOURCE:-/home/pm/workspace/swb-rl}/data/match_history:/app/data/match_history
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/api/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 90s
+      retries: 3
+    restart: "no"
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  ui:
+    profiles: [local]
+    image: node:24.24.0-bookworm-slim
+    init: true
+    network_mode: host
+    user: "1000:1000"
+    working_dir: /app
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_SWB_API_BASE: ""
+    command: [node, node_modules/vinext/dist/cli.js, start, --hostname, 127.0.0.1, --port, "3018"]
+    volumes:
+      - ${SWB_SOURCE:-/home/pm/workspace/swb-rl}/simulator-ui:/app:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3018/').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+    restart: "no"
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
